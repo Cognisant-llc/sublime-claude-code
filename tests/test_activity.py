@@ -6,7 +6,7 @@ import os
 
 from claudeide import activity as A
 from claudeide.fswatch import parse_notify_buffer
-from scripts.activity_hook import record_from_hook
+from scripts.activity_hook import read_payload, record_from_hook
 
 NOW = 1_788_500_000.0
 
@@ -615,3 +615,26 @@ def test_manual_collapse_costs_one_row_and_is_never_auto(tmp_path):
     assert A.norm(newest) not in {k[0] for k in quota} and A.norm(newest) not in auto
     text, targets = A.render(tree, [newest], NOW, now=NOW, width=40, max_lines=13, header="")
     assert "▶ pj0" in text and len(text.rstrip("\n").split("\n")) <= 13
+
+
+# ---------- hook stdin read must not block forever (claude-code#87289) ----------
+
+
+class _NeverEndingStream:
+    """A stdin whose read() never returns (harness that never closes the pipe)."""
+
+    def read(self):
+        import threading
+        threading.Event().wait()
+
+
+def test_read_payload_returns_content():
+    import io
+    assert read_payload(io.StringIO('{"a": 1}'), timeout=2.0) == '{"a": 1}'
+
+
+def test_read_payload_gives_up_on_blocked_stdin():
+    import time
+    t0 = time.time()
+    assert read_payload(_NeverEndingStream(), timeout=0.3) is None
+    assert time.time() - t0 < 2.0

@@ -3,8 +3,15 @@
 Register in ``~/.claude/settings.json`` (see README "Recent Activity"):
 
     "PreToolUse":  [{"matcher": "Bash", "hooks": [{"type": "command",
-                     "command": "py -3 \\"<repo>/scripts/activity_hook.py\\"", "timeout": 5}]}],
+                     "command": "\\"<python.exe>\\" \\"<repo>/scripts/activity_hook.py\\" #claude-hook",
+                     "timeout": 30}]}],
     "PostToolUse": [{"matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit", "hooks": [...same...]}]
+
+Windows: call ``python.exe`` directly (not the ``py`` launcher = one extra
+process), keep the trailing ``#claude-hook`` marker (lets a BASH_ENV script
+skip its own loading for hook shells) and a generous timeout. A hook killed
+on timeout can leave a suspended orphan that holds the harness stdio pipe
+and freezes the tool call (anthropics/claude-code#77078).
 
 Records (``~/.claude/logs/file-activity.jsonl``):
 
@@ -21,6 +28,7 @@ import glob
 import json
 import os
 import sys
+import threading
 import time
 
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
@@ -87,9 +95,36 @@ def append_record(rec, path=None):
         fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def read_payload(stream, timeout=4.0):
+    """Read the whole hook payload from ``stream``; ``None`` if it does not
+    arrive within ``timeout`` seconds.
+
+    Claude Code's declared hook timeout is not enforced while the hook is
+    still reading its stdin payload (anthropics/claude-code#87289), so a
+    harness that never closes the pipe would hold the tool call for ~300 s.
+    Reading on a daemon thread bounds that to ``timeout``.
+    """
+    box = {}
+
+    def _read():
+        try:
+            box["data"] = stream.read()
+        except Exception:  # noqa: BLE001
+            box["data"] = ""
+
+    t = threading.Thread(target=_read, daemon=True)
+    t.start()
+    t.join(timeout)
+    return box.get("data")
+
+
 def main():
+    raw = read_payload(sys.stdin)
+    if raw is None:  # stdin never delivered: leave now, the reader thread is daemon
+        sys.stdout.flush()
+        os._exit(0)
     try:
-        payload = json.load(sys.stdin)
+        payload = json.loads(raw)
     except ValueError:
         return 0
     if not isinstance(payload, dict):

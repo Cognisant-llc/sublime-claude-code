@@ -45,9 +45,9 @@ A **project is the directory you opened `claude` in** — the session's working 
 ```json
 "hooks": {
   "PreToolUse":  [{ "matcher": "Bash",
-                    "hooks": [{ "type": "command", "command": "py -3 \"<path-to-package>/scripts/activity_hook.py\"", "timeout": 5 }] }],
+                    "hooks": [{ "type": "command", "command": "\"<python.exe>\" \"<path-to-package>/scripts/activity_hook.py\" #claude-hook", "timeout": 30 }] }],
   "PostToolUse": [{ "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
-                    "hooks": [{ "type": "command", "command": "py -3 \"<path-to-package>/scripts/activity_hook.py\"", "timeout": 5 }] }]
+                    "hooks": [{ "type": "command", "command": "\"<python.exe>\" \"<path-to-package>/scripts/activity_hook.py\" #claude-hook", "timeout": 30 }] }]
 }
 ```
 

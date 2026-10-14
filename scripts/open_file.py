@@ -136,10 +136,25 @@ def open_via_plugin(arguments, timeout=RESPONSE_TIMEOUT):
     raise ToolCallError(last)
 
 
+def _quiet():
+    """~/.claude/state/quiet-until.txt holds an ISO time in the future: the owner is
+    projecting the screen, so nothing may come to the front until then."""
+    try:
+        from datetime import datetime
+        path = os.path.join(os.path.expanduser("~"), ".claude", "state", "quiet-until.txt")
+        with open(path, encoding="utf-8") as f:
+            return datetime.fromisoformat(f.read().strip()).timestamp() > time.time()
+    except (OSError, ValueError):
+        return False
+
+
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):  # CP932 consoles must not crash on paths
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     arguments = request_from_argv(sys.argv[1:] if argv is None else argv)
+    if _quiet():
+        print(f"quiet: not opened (state/quiet-until.txt): {arguments['filePath']}")
+        return 0
     if not os.path.exists(arguments["filePath"]):
         print(f"NG: file not found: {arguments['filePath']}")
         return 2

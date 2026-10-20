@@ -66,6 +66,19 @@ Every tab a Claude session opens or writes carries that session, and the tab bar
 
 `scripts/open_file.py` tags the tab with `$CLAUDE_CODE_SESSION_ID` automatically (`--session <id>` to override). Settings: `session_tabs.colors`, `palette`, `tint`, `badges`, `group`.
 
+### Just the bridge (no panel, no colours)
+
+If you only want Claude to open files and show diffs in Sublime, switch the rest off in *Preferences › Package Settings › Claude Code IDE › Settings*:
+
+```json
+{
+	"activity_panel": { "enabled": false },
+	"session_tabs": { "colors": false }
+}
+```
+
+Nothing is watched or polled then; a panel restored from the last session is closed on start (and the side column it lived in folds away), and session tabs lose their hue. Leave the activity hook unregistered — it only feeds the panel.
+
 ## Install (manual — Package Control listing pending)
 
 1. Clone this repo anywhere.
@@ -139,7 +152,9 @@ Yes. The server accepts concurrent clients, so several Claude sessions (e.g. one
 
 ### Which platforms are supported?
 
-The protocol core is dependency-free Python 3.8 (the Sublime Text 4 plugin host). Developed and tested end-to-end on Windows; macOS and Linux use the same code paths and are expected to work — issues and reports welcome.
+The protocol core is dependency-free Python 3.8 (the Sublime Text 4 plugin host; build 4213+ runs it on Python 3.14, also tested). Developed and tested end-to-end on Windows; macOS and Linux use the same code paths and are expected to work — issues and reports welcome.
+
+**Windows + WinGet:** the `SublimeHQ.SublimeText.4` WinGet package is the *portable* zip. Started from its own folder it uses the empty `Data` profile next to the exe (not `%APPDATA%\Sublime Text`), and `subl` on `PATH` is a symlink in `WinGet\Links` — Sublime started through it cannot find its bundled packages (no Default theme or menus, no plugin host, so no plugins). Prefer the official installer. To keep the WinGet copy: rename its `Data` folder, put the package folder itself on `PATH` instead of the `WinGet\Links` symlinks, and pin the package (`winget pin add --id SublimeHQ.SublimeText.4 --blocking`) so an upgrade does not bring `Data` back.
 
 ### Why keep Sublime instead of an AI-native IDE?
 

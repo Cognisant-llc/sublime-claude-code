@@ -68,6 +68,19 @@ Claude セッションが開いた・書いたタブにはそのセッション�
 
 `scripts/open_file.py` は `$CLAUDE_CODE_SESSION_ID` を自動で付けます（`--session <id>` で上書き）。設定: `session_tabs.colors`・`palette`・`tint`・`badges`・`group`。
 
+### 開くだけで使う（パネル・色なし）
+
+Claude にファイルを開いて差分を見せてもらうだけなら、*Preferences › Package Settings › Claude Code IDE › Settings* で残りを切れます:
+
+```json
+{
+	"activity_panel": { "enabled": false },
+	"session_tabs": { "colors": false }
+}
+```
+
+この時は監視も定期確認も動きません。前回のセッションから戻ったパネルは起動時に閉じ（パネルだけがいた左の列もたたむ）、セッションのタブの色も外れます。activity フックは登録しないでください（パネルにしか使いません）。
+
 ## インストール（手動 — Package Control 掲載は申請中）
 
 1. このリポジトリを任意の場所に clone
@@ -141,7 +154,9 @@ python scripts/open_file.py path/to/notes.md --preview     # ちら見せ・フ�
 
 ### 対応プラットフォームは？
 
-プロトコルコアは依存ゼロの Python 3.8（Sublime Text 4 のプラグインホスト）。Windows で開発・E2E 検証済み。macOS / Linux も同一コードパスで動作する想定です — 動作報告・issue 歓迎。
+プロトコルコアは依存ゼロの Python 3.8（Sublime Text 4 のプラグインホスト。build 4213 以降は Python 3.14 で動き、こちらも検証済み）。Windows で開発・E2E 検証済み。macOS / Linux も同一コードパスで動作する想定です — 動作報告・issue 歓迎。
+
+**Windows で WinGet から入れた場合:** WinGet の `SublimeHQ.SublimeText.4` は*ポータブル版*の zip です。本体のフォルダから起動すると exe の隣の空の `Data` を設定に使い（`%APPDATA%\Sublime Text` を見ない）、`PATH` の `subl` は `WinGet\Links` の symlink で、そこから起動した Sublime は同梱のパッケージを見つけられません（Default のテーマ・メニューもプラグインの実行役も無く、プラグインが動かない）。公式のインストーラーをおすすめします。WinGet のまま使うなら、`Data` フォルダの名前を変え、`WinGet\Links` の symlink の代わりにパッケージのフォルダ自体を `PATH` に置き、更新で `Data` が戻らないようパッケージを固定してください（`winget pin add --id SublimeHQ.SublimeText.4 --blocking`）。
 
 ### AI ネイティブ IDE ではなく Sublime を使い続ける理由は？
 

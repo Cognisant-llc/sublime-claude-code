@@ -3,8 +3,8 @@
 Register in ``~/.claude/settings.json`` (see README "Recent Activity"):
 
     "PreToolUse":  [{"matcher": "Bash", "hooks": [{"type": "command",
-                     "command": "\\"<python.exe>\\" \\"<repo>/scripts/activity_hook.py\\" #claude-hook",
-                     "timeout": 30}]}],
+        "command": "\\"<python.exe>\\" \\"<repo>/scripts/activity_hook.py\\" #claude-hook",
+        "timeout": 30}]}],
     "PostToolUse": [{"matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit", "hooks": [...same...]}]
 
 Windows: call ``python.exe`` directly (not the ``py`` launcher = one extra

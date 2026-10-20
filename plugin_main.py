@@ -127,6 +127,9 @@ class ClaudeIdeActivityOpenCommand(sublime_plugin.WindowCommand):
             _safe_start_activity()
         activity_panel.open_panel(self.window, focus=True)
 
+    def is_enabled(self):
+        return bool(activity_panel.conf()["enabled"])
+
 
 class ClaudeIdeActivityRefreshCommand(sublime_plugin.WindowCommand):
     def run(self):

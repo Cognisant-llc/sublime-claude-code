@@ -26,6 +26,7 @@ SYNTAX = "Packages/Claude Code IDE/Recent Activity.sublime-syntax"
 PANEL_NAME = "◔ Recent Activity"
 PANEL_LAYOUT = {"cols": [0.0, 0.2, 1.0], "rows": [0.0, 1.0],
                 "cells": [[0, 0, 1, 1], [1, 0, 2, 1]]}
+SINGLE_LAYOUT = {"cols": [0.0, 1.0], "rows": [0.0, 1.0], "cells": [[0, 0, 1, 1]]}
 
 DEFAULTS = {
     "enabled": True,
@@ -160,6 +161,7 @@ def start():
     global _model, _watcher, _gate, _hook_offset, _running
     c = conf()
     if not c["enabled"]:
+        sublime.set_timeout(_retire_panels, 300)
         return
     with _lock:
         if _running:
@@ -200,6 +202,23 @@ def stop():
 
 def is_running():
     return _running
+
+
+def _retire_panels():
+    """The panel is switched off ("enabled": false). A panel restored from the
+    last session would never refresh again: close it, and fold the side column
+    it lived in when nothing else is left there. Then give every session tab
+    the colour the current settings ask for (none when colours are off)."""
+    for window in sublime.windows():
+        view = find_panel(window)
+        if view is None:
+            continue
+        group = window.get_view_index(view)[0]
+        view.set_scratch(True)
+        view.close()
+        if window.num_groups() == 2 and group == 0 and not window.sheets_in_group(0):
+            window.set_layout(SINGLE_LAYOUT)
+    ST.recolor_all()
 
 
 # ---------- data ingestion ----------

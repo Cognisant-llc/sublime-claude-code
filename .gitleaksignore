@@ -1,0 +1,4 @@
+# 秘密の値の検査（.github/workflows/secret-scan.yml の gitleaks）で、確かめて外した当たり（コミット:ファイル:規則:行）。
+# 2026-12-12 履歴の全部の照合: 試験の RFC_KEY は RFC 6455 の公開の見本（the sample nonce）で鍵ではない。
+e0b628ee23a73f81ca9ada6ad30c282df4231553:tests/wsclient.py:generic-api-key:10
+e0b628ee23a73f81ca9ada6ad30c282df4231553:tests/test_wsserver.py:generic-api-key:21
